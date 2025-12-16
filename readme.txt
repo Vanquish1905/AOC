@@ -1,0 +1,1 @@
+Put the input in the same folder as "input.txt" as the python script it doesnt matter what the python script is named. Also only put one input.txt in this folder

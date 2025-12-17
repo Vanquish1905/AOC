@@ -1,0 +1,74 @@
+import math
+import os
+
+class DSU:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+        self.num_sets = n
+
+    def find(self, i):
+        if self.parent[i] == i:
+            return i
+        self.parent[i] = self.find(self.parent[i])
+        return self.parent[i]
+
+    def union(self, i, j):
+        root_i = self.find(i)
+        root_j = self.find(j)
+        if root_i != root_j:
+            if self.size[root_i] < self.size[root_j]:
+                root_i, root_j = root_j, root_i
+            self.parent[root_j] = root_i
+            self.size[root_i] += self.size[root_j]
+            self.num_sets -= 1
+            return True
+        return False
+
+def calculate_distance(p1, p2):
+    return math.sqrt(sum((a - b) ** 2 for a, b in zip(p1, p2)))
+
+def solve():
+    file_path = 'input.txt'
+    
+    if not os.path.exists(file_path):
+        print(f"Fehler: Die Datei '{file_path}' existiert nicht.")
+        return
+    points = []
+    with open(file_path, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                points.append(tuple(map(int, line.split(','))))
+
+    n = len(points)
+    if n < 2:
+        print("Fehler")
+        return
+
+    edges = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            dist = calculate_distance(points[i], points[j])
+            edges.append((dist, i, j))
+    edges.sort(key=lambda x: x[0])
+
+    dsu = DSU(n)
+    last_connection = None
+
+    for dist, i, j in edges:
+        if dsu.union(i, j):
+            if dsu.num_sets == 1:
+                last_connection = (points[i], points[j])
+                break
+    if last_connection:
+        p1, p2 = last_connection
+        result = p1[0] * p2[0]
+        print("-" * 30)
+        print(f"Lösung: {result}")
+    else:
+        print("Fehler")
+
+if __name__ == "__main__":
+    solve()
+    input("\nDrück Enter")

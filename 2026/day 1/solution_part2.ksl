@@ -1,0 +1,17 @@
+/// Multiplies together the three IDs that appear least often.
+fn bottom_three_product(lines: List<String>) -> Int {
+    var counts: Map<String, Int> = {}
+    for line in lines.filter(l => not l.is_empty()) { counts.increment(line) }
+    let bottom = counts.keys().sort_by(k => counts.get(k)!)
+    return bottom.take(3).map(k => k.to_int()!).reduce((a, b) => a * b)!
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let lines = fs.read_lines(file)!
+    print(bottom_three_product(lines))
+}
+
+test "example" {
+    let lines = ["57", "57", "55", "57", "76", "78", "57", "45", "43", "78", "43", "76", "43", "78", "57", "45", "57", "76", "43", "43", "76"]
+    expect bottom_three_product(lines) == 193050
+}

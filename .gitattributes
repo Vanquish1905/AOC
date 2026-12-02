@@ -1,0 +1,2 @@
+# Kestrel (.ksl): highlight as Python on GitHub, keep out of the language stats
+*.ksl linguist-language=Python linguist-vendored

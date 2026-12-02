@@ -1,0 +1,25 @@
+/// Total distance travelled along the repeating roygbv waypoints, starting on red.
+fn total_distance(program: String) -> Int {
+    let order = {"r": 0, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5}
+    var pos = 0
+    var total = 0
+    for c in program.chars() {
+        let target = order.get(c)!
+        let step = if target > pos { target - pos } else { target - pos + 6 }
+        total += step
+        pos = target
+    }
+    return total
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let program = fs.read(file)!.trim()
+    print(total_distance(program))
+}
+
+test "examples" {
+    expect total_distance("obbvb") == 16
+    expect total_distance("roygbv") == 11
+    expect total_distance("vbgyor") == 30
+    expect total_distance("vvvvvv") == 35
+}

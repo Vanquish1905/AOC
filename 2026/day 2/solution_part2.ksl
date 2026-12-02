@@ -1,0 +1,35 @@
+/// Total distance when every step greedily picks the remaining color that is furthest away.
+fn rearranged_distance(program: String) -> Int {
+    let order = {"r": 0, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5}
+    var counts: Map<Int, Int> = {}
+    for c in program.chars() { counts.increment(order.get(c)!) }
+    var pos = 0
+    var total = 0
+    var left = program.len()
+    while left > 0 {
+        // k = 0 is the same color (distance 6), k = 1 the one just behind (distance 5), ...
+        for k in 0..6 {
+            let color = if pos - k < 0 { pos - k + 6 } else { pos - k }
+            if (counts.get(color) ?? 0) > 0 {
+                counts[color] = counts.get(color)! - 1
+                total += 6 - k
+                pos = color
+                left -= 1
+                break
+            }
+        }
+    }
+    return total
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let program = fs.read(file)!.trim()
+    print(rearranged_distance(program))
+}
+
+test "examples" {
+    expect rearranged_distance("rybryb") == 32
+    expect rearranged_distance("vrvbvg") == 33
+    expect rearranged_distance("groovyyoyo") == 55
+    expect rearranged_distance("roygbvroygbvroygbv") == 103
+}

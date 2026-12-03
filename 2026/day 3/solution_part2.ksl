@@ -1,0 +1,52 @@
+type Tree = { r: Int, c: Int }
+
+/// Counts squares at any rotation whose four corners are all trees.
+fn count_squares(lines: List<String>) -> Int {
+    let grid = lines.filter(l => not l.is_empty()).map(l => l.chars())
+    let rows = grid.len()
+    let cols = grid[0].len()
+    let is_tree = (r: Int, c: Int) => r >= 0 and r < rows and c >= 0 and c < cols and grid[r][c] == "#"
+
+    var trees: List<Tree> = []
+    for r in 0..rows {
+        for c in 0..cols {
+            if grid[r][c] == "#" { trees.push(Tree(r, c)) }
+        }
+    }
+
+    var total = 0
+    for a in trees {
+        for b in trees {
+            // Edge a -> b. Of a square's four edges (walked in one direction),
+            // exactly one points right-and-not-up, so only that one is counted.
+            let dc = b.c - a.c
+            let dr = b.r - a.r
+            if dc <= 0 or dr < 0 { continue }
+            // Turn the edge 90 degrees to find the other two corners.
+            if is_tree(b.r + dc, b.c - dr) and is_tree(a.r + dc, a.c - dr) { total += 1 }
+        }
+    }
+    return total
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let lines = fs.read_lines(file)!
+    print(count_squares(lines))
+}
+
+test "one square each" {
+    expect count_squares(["#...#", ".....", ".....", ".....", "#...#"]) == 1
+    expect count_squares([".#...", "....#", ".....", "#....", "...#."]) == 1
+    expect count_squares(["..#..", ".....", "#...#", ".....", "..#.."]) == 1
+    expect count_squares(["....#..", ".......", "#......", ".......", "......#", ".......", "..#...."]) == 1
+}
+
+test "six squares each" {
+    expect count_squares(["#..#..#", ".......", ".......", "#..#..#", ".......", ".......", "#..#..#"]) == 6
+    expect count_squares(["..#....", "....#..", ".#....#", "...#...", "#....#.", "..#....", "....#.."]) == 6
+}
+
+test "more squares" {
+    expect count_squares(["#.###", ".##.#", "##.##", ".#.#.", ".##.#"]) == 5
+    expect count_squares(["#######", "#######", "#######", "#######", "#######", "#######", "#######"]) == 196
+}

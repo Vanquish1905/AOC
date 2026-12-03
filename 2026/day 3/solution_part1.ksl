@@ -1,0 +1,45 @@
+/// Counts grid-aligned squares whose four corners are all trees.
+fn count_squares(lines: List<String>) -> Int {
+    let grid = lines.filter(l => not l.is_empty()).map(l => l.chars())
+    let rows = grid.len()
+    var total = 0
+    for r in 0..rows {
+        let cols = grid[r].len()
+        for c in 0..cols {
+            if grid[r][c] != "#" { continue }
+            // (r, c) is the top-left corner; try every side length that still fits
+            var s = 1
+            while r + s < rows and c + s < cols {
+                if grid[r][c + s] == "#" and grid[r + s][c] == "#" and grid[r + s][c + s] == "#" {
+                    total += 1
+                }
+                s += 1
+            }
+        }
+    }
+    return total
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let lines = fs.read_lines(file)!
+    print(count_squares(lines))
+}
+
+test "one square each" {
+    expect count_squares(["#...#", ".....", ".....", ".....", "#...#"]) == 1
+    expect count_squares([".#..#", ".....", ".....", ".#..#", "....."]) == 1
+    expect count_squares([".....", ".....", ".##..", ".##..", "....."]) == 1
+    expect count_squares(["#.###", ".##.#", "##.##", ".#.#.", ".##.#"]) == 1
+}
+
+test "two squares each" {
+    expect count_squares(["#..#", ".##.", ".##.", "#..#"]) == 2
+    expect count_squares(["#...#", ".....", "..#.#", ".....", "#.#.#"]) == 2
+    expect count_squares(["#...#..", ".......", "..#...#", ".......", "#...#..", ".......", "..#...#"]) == 2
+    expect count_squares([".##..", ".##.#", ".....", "#.##.", "..##."]) == 2
+}
+
+test "many squares" {
+    expect count_squares(["#.#.#", ".....", "#.#.#", ".....", "#.#.#"]) == 5
+    expect count_squares(["#####", "#####", "#####", "#####", "#####"]) == 30
+}

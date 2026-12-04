@@ -1,0 +1,38 @@
+/// True if repeating the first `p` instructions can reproduce every known color.
+fn fits_period(code: List<String>, p: Int) -> Bool {
+    // seen[r] holds the color fixed for slot r of the instructions so far ("?" = still free)
+    var seen: List<String> = []
+    for _ in 0..p { seen.push("?") }
+    var r = 0
+    for c in code {
+        if c != "?" {
+            if seen[r] == "?" {
+                seen[r] = c
+            } else if seen[r] != c {
+                return false
+            }
+        }
+        r += 1
+        if r == p { r = 0 }
+    }
+    return true
+}
+
+/// Fewest printer instructions needed for one barcode.
+fn min_instructions(barcode: String) -> Int {
+    let code = barcode.chars()
+    for p in 1..code.len() {
+        if fits_period(code, p) { return p }
+    }
+    return code.len()
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let barcode = fs.read_lines(file)!.join("")
+    print(min_instructions(barcode))
+}
+
+test "example" {
+    let lines = ["rro??", "?g", "?g???", "??r?????", "??g?", "??", "yy?v?o", "???v", "b?g??", "?y??v?or", "????r?o", "??", "?????", "?r??v?r"]
+    expect min_instructions(lines.join("")) == 16
+}

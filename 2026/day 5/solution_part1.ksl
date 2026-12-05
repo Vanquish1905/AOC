@@ -1,0 +1,88 @@
+enum Button {
+    Append(a: Int),
+    Mul(a: Int),
+    Div(a: Int),
+    Replace(from: String, to: String),
+    Oct,
+    Bksp,
+}
+
+/// Turns one label like "[*9]" or "[1->9]" into a Button.
+fn parse_button(token: String) -> Button {
+    let t = token.replace("[", "").replace("]", "")
+    if t == "oct" { return Oct }
+    if t == "bksp" { return Bksp }
+    if t.contains("->") {
+        let parts = t.split("->")
+        return Replace(parts[0], parts[1])
+    }
+    if t.starts_with("*") { return Mul(t.replace("*", "").to_int()!) }
+    if t.starts_with("/") { return Div(t.replace("/", "").to_int()!) }
+    return Append(t.to_int()!)
+}
+
+/// Octal digits of n, read back as a normal number (123 -> 173).
+fn to_octal(n: Int) -> Int {
+    var rest = n
+    var place = 1
+    var result = 0
+    while rest > 0 {
+        result += (rest - rest / 8 * 8) * place
+        rest = rest / 8
+        place *= 10
+    }
+    return result
+}
+
+/// What the screen shows after pressing `button` while it shows `value`.
+fn press(value: Int, button: Button) -> Int = match button {
+    Append(a) => if value == 0 { a } else { "{value}{a}".to_int()! },
+    Mul(a) => value * a,
+    Div(a) => value / a,
+    Replace(from, to) => "{value}".replace(from, to).to_int()!,
+    Oct => to_octal(value),
+    Bksp => value / 10,
+}
+
+/// Sum of every distinct value reachable in at most `presses` button presses.
+fn reachable_sum(line: String, presses: Int = 3) -> Int {
+    let buttons = line.split(" ").filter(t => not t.is_empty()).map(parse_button)
+    var seen: Map<Int, Bool> = {[0]: true}
+    var frontier = [0]
+    for _ in 0..presses {
+        var next: List<Int> = []
+        for v in frontier {
+            for b in buttons {
+                let w = press(v, b)
+                if not seen.has(w) {
+                    seen[w] = true
+                    next.push(w)
+                }
+            }
+        }
+        frontier = next
+    }
+    return seen.keys().sum()
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let line = fs.read(file)!.trim()
+    print(reachable_sum(line))
+}
+
+test "buttons" {
+    expect press(0, Append(3)) == 3
+    expect press(3, Append(3)) == 33
+    expect press(123, Mul(11)) == 1353
+    expect press(118, Div(7)) == 16
+    expect press(101, Replace("1", "8")) == 808
+    expect press(0, Replace("0", "8")) == 8
+    expect press(123, Oct) == 173
+    expect press(173, Oct) == 255
+    expect press(26, Bksp) == 2
+    expect press(2, Bksp) == 0
+}
+
+test "example" {
+    expect reachable_sum("[9] [*9] [/2] [1->9] [oct] [bksp]") == 4268
+}

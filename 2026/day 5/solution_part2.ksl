@@ -1,0 +1,86 @@
+enum Button {
+    Append(a: Int),
+    Mul(a: Int),
+    Div(a: Int),
+    Replace(from: String, to: String),
+    Oct,
+    Bksp,
+}
+
+/// Turns one label like "[*9]" or "[1->9]" into a Button.
+fn parse_button(token: String) -> Button {
+    let t = token.replace("[", "").replace("]", "")
+    if t == "oct" { return Oct }
+    if t == "bksp" { return Bksp }
+    if t.contains("->") {
+        let parts = t.split("->")
+        return Replace(parts[0], parts[1])
+    }
+    if t.starts_with("*") { return Mul(t.replace("*", "").to_int()!) }
+    if t.starts_with("/") { return Div(t.replace("/", "").to_int()!) }
+    return Append(t.to_int()!)
+}
+
+/// Octal digits of n, read back as a normal number (123 -> 173).
+fn to_octal(n: Int) -> Int {
+    var rest = n
+    var place = 1
+    var result = 0
+    while rest > 0 {
+        result += (rest - rest / 8 * 8) * place
+        rest = rest / 8
+        place *= 10
+    }
+    return result
+}
+
+/// What the screen shows after pressing `button` while it shows `value`.
+fn press(value: Int, button: Button) -> Int = match button {
+    Append(a) => if value == 0 { a } else { "{value}{a}".to_int()! },
+    Mul(a) => value * a,
+    Div(a) => value / a,
+    Replace(from, to) => "{value}".replace(from, to).to_int()!,
+    Oct => to_octal(value),
+    Bksp => value / 10,
+}
+
+/// Like `press`, but a result with more than four digits leaves the screen unchanged.
+fn press_limited(value: Int, button: Button) -> Int {
+    let w = press(value, button)
+    return if w > 9999 { value } else { w }
+}
+
+/// Sum of every distinct value reachable with any number of button presses.
+fn reachable_sum(line: String) -> Int {
+    let buttons = line.split(" ").filter(t => not t.is_empty()).map(parse_button)
+    var seen: Map<Int, Bool> = {[0]: true}
+    var frontier = [0]
+    while frontier.len() > 0 {
+        var next: List<Int> = []
+        for v in frontier {
+            for b in buttons {
+                let w = press_limited(v, b)
+                if not seen.has(w) {
+                    seen[w] = true
+                    next.push(w)
+                }
+            }
+        }
+        frontier = next
+    }
+    return seen.keys().sum()
+}
+
+fn main(file: Path = "input.txt") uses io, fs {
+    let line = fs.read(file)!.trim()
+    print(reachable_sum(line))
+}
+
+test "four digit limit" {
+    expect press_limited(4096, Mul(2)) == 8192
+    expect press_limited(8192, Mul(2)) == 8192
+}
+
+test "example" {
+    expect reachable_sum("[9] [*9] [/2] [1->9] [oct] [bksp]") == 35332647
+}
